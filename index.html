@@ -1,0 +1,219 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BMI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  
+  <style>
+   body, html {
+      height: 100%;
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bg-image {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: url('https://images.pexels.com/photos/1400172/pexels-photo-1400172.jpeg') no-repeat center center/cover;
+      filter: blur(8px);
+      z-index: -1;
+       /* Optional: Slight dark overlay to improve contrast  */
+     /* add after if you want: */
+      &::after {
+        content: "";
+        position: absolute;
+        top:0; left:0; right:0; bottom:0;
+        background: rgba(0,0,0,0.3);
+      }
+      
+    }
+
+    /* semi-transparent white background for content container */
+    .bmi {
+      background-color: rgba(255, 255, 255, 0.85); /* adjust opacity for more/less transparency */
+      border-radius: 15px;
+      padding: 40px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      animation: fadeIn 1.2s ease forwards;
+      opacity: 0;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+   
+    }
+
+    /* Fade in entire container */
+    .bmi {
+      background-color: #fffaf8;
+      border-radius: 15px;
+      padding: 40px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      animation: fadeIn 1.2s ease forwards;
+      opacity: 0;
+      
+    }
+
+    /* Slide up for form controls and labels */
+    .form-group, .bmi-label {
+      animation: slideUp 1s ease forwards;
+      opacity: 0;
+    }
+    /* Add stagger effect */
+    form .form-group:nth-child(1),
+    form .bmi-label:nth-child(1) { animation-delay: 0.2s; }
+    form .form-group:nth-child(2),
+    form .bmi-label:nth-child(2) { animation-delay: 0.4s; }
+    form .form-group:nth-child(3),
+    form .bmi-label:nth-child(3) { animation-delay: 0.6s; }
+    form .form-group:nth-child(4),
+    form .bmi-label:nth-child(4) { animation-delay: 0.8s; }
+    form .d-flex { animation-delay: 1s; opacity: 0; animation-name: slideUp; animation-fill-mode: forwards; animation-duration: 1s; }
+
+    /* Title styles */
+    .bmi-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #d60000;
+      animation: fadeInDown 1s ease forwards;
+      opacity: 0;
+    }
+    h5 {
+      animation: fadeInDown 1s ease forwards;
+      animation-delay: 0.5s;
+      opacity: 0;
+    }
+
+    /* Buttons hover effect */
+    .btn-calculate:hover, .btn-reset:hover {
+      transform: scale(1.05);
+      transition: transform 0.3s ease;
+    }
+
+    /* BMI result fade in */
+    .bmi-result {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0b3e9e;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      margin-top: 1rem;
+    }
+    .bmi-result.visible {
+      opacity: 1;
+    }
+
+    /* Focus style */
+    .form-control:focus {
+      border-color: #ffc107;
+      box-shadow: 0 0 0 0.2rem rgba(255,193,7,0.25);
+    }
+
+    @media (max-width: 768px) {
+      .image-col {
+        margin-bottom: 30px;
+      }
+    }
+
+    /* Keyframes */
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+    }
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-image"></div>
+
+  <div class="container my-5 ">
+    <div class="bmi-container bg-warning">
+      <!-- Rest of your content here -->
+       <!-- <h1 class="text-center text-danger">BMI CALCULATOR</h1> -->
+    </div>
+  </div>
+  <div class="container my-5">
+    <div class="bmi">
+      <div class="row align-items-center">
+        <!-- Left: BMI Images -->
+        <div class="col-md-6 image-col text-center">
+          <img src="https://duke-institute.com/wp-content/uploads/2023/03/BMI-index.png" alt="BMI Chart" class="img-fluid mb-3  rounded" />
+          <img src="https://westmedical.com/wp-content/uploads/2022/12/3932e867ae54709fb3d2b4f4ebebca7e6f8f6ff4-1993x1199-1.jpg" alt="BMI Meter" class="img-fluid mb-2 rounded" />
+          <p class="text-muted">Healthy BMI range: <strong>18.5 - 25 kg/m²</strong></p>
+        </div>
+
+        <!-- Right: Form -->
+        <div class="col-md-6">
+          <h2 class="bmi-title text-center mb-5">BMI Calculator</h2>
+          <!-- <h5 class="text-center text-danger fw-bold mb-4">Body Mass Index</h5> -->
+
+          <form id="bmiForm">
+            <!-- Gender -->
+            <div class="mb-3 form-group">
+              <label class="bmi-label d-block">GENDER</label>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="gender" id="male" value="male" onclick="gender()" />
+                <label class="form-check-label" for="male">Male</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="gender" id="female" value="female" />
+                <label class="form-check-label" for="female">Female</label>
+              </div>
+            </div>
+
+            <!-- Age -->
+            <div class="mb-3 form-group"id=ageUser>
+              <label for="age" class="bmi-label">Age (2yrs and above)</label>
+              <input type="number" class="form-control"  id="age" onclick="UserBmi()" placeholder="Your age in years" required />
+            </div>
+
+            <!-- Weight -->
+            <div class="mb-3 form-group">
+              <label for="weight" class="bmi-label">Weight</label>
+              <input type="number" class="form-control"  id="weight" onclick="UserBmi()" placeholder="Your weight in Kgs" required />
+            </div>
+
+            <!-- Height -->
+            <div class="mb-4 form-group">
+              <label for="height" class="bmi-label"  >Height</label>
+              <input type="number" class="form-control"   id="height" onclick="UserBmi()" placeholder="Your height in cms" required />
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-3">
+              <button type="submit" class="btn btn-calculate w-50  bg-warning"id="cal" onclick="calculate(event)">Calculate</button>
+              <button type="reset" class="btn btn-reset w-50 bg-dark text-success" id="resetBtn" onclick="rest()">Reset</button>
+            </div>
+          </form>
+
+          <!-- BMI Result -->
+         <!-- BMI Result - Optional Styled Box -->
+<div id="bmiResult" class="alert alert-light text-center fw-bold bmi-result" role="alert">
+  YOUR BMI IS
+</div>
+
+          <script src="./script.js"></script>
+        </div>
+      </div>
+    </div>
+  </div>
